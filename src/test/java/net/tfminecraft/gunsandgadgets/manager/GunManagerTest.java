@@ -82,6 +82,9 @@ class GunManagerTest {
     mmoPlayers
         .when(() -> io.lumine.mythic.lib.api.player.MMOPlayerData.get(any(OfflinePlayer.class)))
         .thenReturn(mmoPlayer);
+    mmoPlayers
+        .when(() -> io.lumine.mythic.lib.api.player.MMOPlayerData.getOrNull(any(java.util.UUID.class)))
+        .thenReturn(mmoPlayer);
     gun = new ItemStack(Material.STICK);
     set("skin_id", "test");
     set("gun_id", new String("same-id"));
@@ -157,7 +160,7 @@ class GunManagerTest {
       verify(p).setCooldown(eq(Material.STICK), eq(5));
       assertFalse(manager.isDrawn(player, "same-id"));
       use();
-      assertEquals("Still drawing your gun.", actionBar());
+      assertEquals("Still drawing your gun", actionBar());
       assertEquals(5, player.getInventory().getItem(1).getAmount());
       for (int i = 0; i < 4; i++) timer.tick(p);
       verify(p).setCooldown(eq(Material.STICK), eq(1)); // the sweep refreshes every few ticks
@@ -2002,7 +2005,7 @@ class GunManagerTest {
     threeCalibers();
     player.getInventory().setItem(1, null);
     swap();
-    assertEquals("You carry no shot this gun can fire.", actionBar());
+    assertEquals("No shot | You carry none this gun can fire", actionBar());
     assertNull(selected());
   }
 
@@ -2031,7 +2034,7 @@ class GunManagerTest {
     player.getInventory().setItemInMainHand(gun);
     use();
     assertTrue(
-        actionBar().matches("You have no .*Gold.* left\\. Press .+ to choose another\\."));
+        actionBar().matches("No .*Gold.* left \\| Press .+ to choose another"));
     assertEquals(5, player.getInventory().getItem(1).getAmount());
     assertEquals(0, readInt(player.getInventory().getItemInMainHand(), "reload_amount"));
     // The refusal must not leave the player stuck in a reload.
@@ -2099,7 +2102,7 @@ class GunManagerTest {
       use();
       server.getScheduler().performTicks(12);
       assertEquals(0, readInt(player.getInventory().getItemInMainHand(), "bullets_loaded"));
-      assertEquals("§cThis gun's design has been retired. It can no longer be used.", player.nextMessage());
+      assertTrue(player.nextMessage().endsWith("This gun's design has been retired. It can no longer be used."));
       assertNull(player.nextMessage());
       assertFalse(
           net.tfminecraft.gunsandgadgets.utils.GunBrokenMarker.isBroken(

@@ -6,7 +6,7 @@ import java.util.Map;
 
 import net.tfminecraft.gunsandgadgets.guns.parts.GunPart;
 import net.tfminecraft.gunsandgadgets.guns.stats.Stats;
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
+import net.tfminecraft.gunsandgadgets.util.Texts;
 
 /**
  * What a forged part always is, whatever gun it goes on: the shots it holds, its pellet cone, the
@@ -22,29 +22,25 @@ public final class ForgeLore {
         Map<Stats, Double> fixed = part.getFixedStats();
         Double capacity = fixed.get(Stats.CAPACITY);
         if (capacity != null && capacity > 1) {
-            lines.add(format("§7■ #c2b48aHolds " + Math.round(capacity) + " shots"));
+            lines.add(Texts.line("parts.holds", "shots", Math.round(capacity)));
         }
         Double cone = fixed.get(Stats.SPREAD);
         if (cone != null && cone > 0) {
-            lines.add(format("§7■ #c2b48aPellet Spread§e: §f" + coneWord(cone)));
+            lines.add(Texts.line("parts.pellet-spread", "width", coneWord(cone)));
         }
         if (part.getAmmoFilter() != null) {
-            lines.add(format("§7■ #c2b48aLoads " + (part.getAmmoFilter() == GunPart.AmmoFilter.POWERED
-                    ? "powered" : "plain") + " shot only"));
+            lines.add(Texts.line(part.getAmmoFilter() == GunPart.AmmoFilter.POWERED
+                    ? "parts.loads-powered" : "parts.loads-plain"));
         }
         if (part.hasOption(GunPart.PartOption.SMOKELESS)) {
-            lines.add(format("§7■ #c2b48aSilent: no smoke or muzzle flash"));
+            lines.add(Texts.line("parts.silent"));
         }
         return lines;
     }
 
     static String coneWord(double degrees) {
-        if (degrees >= 18) return "Wide";
-        if (degrees >= 10) return "Medium";
-        return "Tight";
-    }
-
-    private static String format(String line) {
-        return StringFormatter.formatHex(line);
+        if (degrees >= 18) return Texts.word("parts.spread-wide");
+        if (degrees >= 10) return Texts.word("parts.spread-medium");
+        return Texts.word("parts.spread-tight");
     }
 }

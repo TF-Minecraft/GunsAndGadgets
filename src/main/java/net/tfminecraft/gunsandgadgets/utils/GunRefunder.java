@@ -22,6 +22,8 @@ import net.tfminecraft.gunsandgadgets.guns.parts.GunPart;
 import net.tfminecraft.gunsandgadgets.loader.AmmunitionLoader;
 import net.tfminecraft.gunsandgadgets.loader.PartLoader;
 import net.tfminecraft.gunsandgadgets.util.CostFormatter;
+import net.tfminecraft.gunsandgadgets.util.Texts;
+import net.tfminecraft.tlibs.feedback.MessageType;
 import net.tfminecraft.tlibs.TLibs;
 
 /**
@@ -122,7 +124,7 @@ public final class GunRefunder {
         if (shots != null) {
             items.add(shots);
         }
-        String name = gun.getItemMeta().hasDisplayName() ? gun.getItemMeta().getDisplayName() : "gun";
+        String name = gun.getItemMeta().hasDisplayName() ? gun.getItemMeta().getDisplayName() : Texts.word("refund.unnamed-gun");
         String gunId = gun.getItemMeta().getPersistentDataContainer().get(
                 new NamespacedKey(GunsAndGadgets.getInstance(), "gun_id"), PersistentDataType.STRING);
         remove.run();
@@ -132,13 +134,13 @@ public final class GunRefunder {
             }
         }
         if (refund.isEmpty()) {
-            player.sendMessage("§eYour old " + name + "§e was retired and removed.");
+            Texts.send(player, MessageType.WARNING, "refund.removed", "gun", Texts.coloured(name));
         } else {
-            player.sendMessage("§eYour old " + name + "§e was taken apart for its materials:");
-            CostFormatter.getCostsFormatted(refund).forEach(player::sendMessage);
+            Texts.send(player, MessageType.WARNING, "refund.taken-apart", "gun", Texts.coloured(name),
+                    "materials", Texts.coloured(String.join("\n", CostFormatter.getCostsFormatted(refund))));
         }
         if (shots != null) {
-            player.sendMessage("§7Its loaded shots were returned too.");
+            Texts.send(player, MessageType.INFO, "refund.shots");
         }
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8f, 0.8f);
         GunsAndGadgets.getInstance().getLogger().info(

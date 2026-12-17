@@ -26,6 +26,8 @@ import org.junit.jupiter.api.*;
 import org.mockbukkit.mockbukkit.*;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockito.*;
+import net.tfminecraft.gunsandgadgets.Said;
+import net.tfminecraft.gunsandgadgets.util.Texts;
 
 class InventoryManagerTest {
   ServerMock server;
@@ -138,6 +140,15 @@ class InventoryManagerTest {
     return item.getItemMeta()
         .getPersistentDataContainer()
         .get(key(name), PersistentDataType.STRING);
+  }
+
+  /** A menu button as the menus mark it; what it is called doesn't matter. */
+  ItemStack button(String id) {
+    var item = named("whatever it is called");
+    var meta = item.getItemMeta();
+    meta.getPersistentDataContainer().set(key("menu_button"), PersistentDataType.STRING, id);
+    item.setItemMeta(meta);
+    return item;
   }
 
   ItemStack named(String name) {
@@ -350,7 +361,7 @@ class InventoryManagerTest {
     assertInstanceOf(TypeSelectionHolder.class, top.getHolder());
     for (int i = 0; i < GunType.values().length; i++)
       assertEquals(
-          "§e" + GunType.values()[i].getDisplayName(),
+          Texts.line("menu.type", "type", GunType.values()[i].getDisplayName()),
           top.getItem(i).getItemMeta().getDisplayName());
   }
 
@@ -470,7 +481,7 @@ class InventoryManagerTest {
   @Test
   void selectingTypeClearsSelectedPartsAndReopensAssembly() {
     SelectedPartsManager.set(player, "action", "flintlock");
-    manager.onInventoryClick(click(new TypeSelectionHolder(), 1, named("§ePistol")));
+    manager.onInventoryClick(click(new TypeSelectionHolder(), 1, button("PISTOL")));
     assertEquals(GunType.PISTOL, TypeSelectionManager.getSelectedType(player));
     assertNull(SelectedPartsManager.get(player, "action"));
     assertInstanceOf(AssemblyHolder.class, player.getOpenInventory().getTopInventory().getHolder());
@@ -484,8 +495,8 @@ class InventoryManagerTest {
     item.setItemMeta(m);
     manager.onInventoryClick(click(new PartSelectionHolder("action"), 0, item));
     assertEquals("flintlock", SelectedPartsManager.get(player, "action"));
-    manager.onInventoryClick(click(new PartSelectionHolder("action"), 8, named("§eBack")));
-    manager.onInventoryClick(click(new TypeSelectionHolder(), 8, named("§eBack")));
+    manager.onInventoryClick(click(new PartSelectionHolder("action"), 8, button("back")));
+    manager.onInventoryClick(click(new TypeSelectionHolder(), 8, button("back")));
     assertInstanceOf(AssemblyHolder.class, player.getOpenInventory().getTopInventory().getHolder());
   }
 
@@ -616,7 +627,7 @@ class InventoryManagerTest {
     var lore = player.getOpenInventory().getTopInventory().getItem(0).getItemMeta().getLore();
     assertEquals(3, lore.size());
     assertEquals("", lore.get(1));
-    assertEquals("§aOn your gun now", lore.get(2));
+    assertEquals(Texts.line("compare.chosen"), lore.get(2));
   }
 
   @Test
@@ -744,10 +755,10 @@ class InventoryManagerTest {
       assertNull(string(heavy, "part_id"));
       assertEquals("Base heavy", heavy.getItemMeta().getDisplayName());
       assertEquals("Old design", heavy.getItemMeta().getLore().getFirst());
-      assertEquals("§eClick to choose the material", heavy.getItemMeta().getLore().getLast());
+      assertEquals(Texts.click("menu.click.material"), heavy.getItemMeta().getLore().getLast());
       var light = top.getItem(2);
       assertEquals("light", string(light, "forge_base"));
-      assertEquals("§7On your gun:", light.getItemMeta().getLore().getFirst());
+      assertEquals(Texts.line("compare.title"), light.getItemMeta().getLore().getFirst());
       assertNull(top.getItem(3));
 
       // Choosing the part opens its materials: only those the player may forge.
@@ -772,7 +783,7 @@ class InventoryManagerTest {
       assertEquals("light@copper", string(player.getOpenInventory().getTopInventory().getItem(0), "part_id"));
 
       // Back returns to the part list; empty clicks are ignored.
-      manager.onInventoryClick(click(holder, 8, named("§eBack")));
+      manager.onInventoryClick(click(holder, 8, button("back")));
       assertInstanceOf(PartSelectionHolder.class, player.getOpenInventory().getTopInventory().getHolder());
       manager.onInventoryClick(click(holder, 0, null));
       var bare = mock(ItemStack.class);
@@ -912,25 +923,25 @@ fur: {kind: animal, tier: 1}
       assertNull(string(oak, "part_id"));
       assertEquals("Oak Saddle", oak.getItemMeta().getDisplayName());
       assertEquals("Light wood", oak.getItemMeta().getLore().getFirst());
-      assertEquals("§eClick to choose the fitting", oak.getItemMeta().getLore().getLast());
+      assertEquals(Texts.click("menu.click.fitting"), oak.getItemMeta().getLore().getLast());
       // how good quality would change the gun, and what it takes besides the fitting
-      assertTrue(oak.getItemMeta().getLore().contains("§7On your gun, good quality:"));
-      assertTrue(oak.getItemMeta().getLore().contains("§7Fitted with leather, wool or silk:"));
-      assertTrue(oak.getItemMeta().getLore().contains("§7- §fLeather, wool or silk §e2"));
+      assertTrue(oak.getItemMeta().getLore().contains(Texts.line("compare.title-quality", "quality", "good quality")));
+      assertTrue(oak.getItemMeta().getLore().contains(Texts.line("menu.fitted-with", "types", "leather, wool or silk")));
+      assertTrue(oak.getItemMeta().getLore().contains(Texts.line("materials.line", "item", "Leather, wool or silk", "amount", 2)));
       Cache.requireInput = false; // a server without crafting costs lists no inputs
       manager.openMetalSelection(player, "stock", "saddle");
       assertFalse(player.getOpenInventory().getTopInventory().getItem(0).getItemMeta().getLore()
-          .contains("§7- §fLeather, wool or silk §e2"));
+          .contains(Texts.line("materials.line", "item", "Leather, wool or silk", "amount", 2)));
       Cache.requireInput = true;
       manager.openMetalSelection(player, "stock", "saddle");
       var ash = top.getItem(1);
       // without a plain variant the amount is left out
-      assertTrue(ash.getItemMeta().getLore().contains("§7- §fLeather or fur"));
+      assertTrue(ash.getItemMeta().getLore().contains(Texts.line("materials.line-no-amount", "item", "Leather or fur")));
       assertEquals("Base saddle", ash.getItemMeta().getDisplayName()); // no plain ash variant
       // no good quality in ash: the heading names the fitting it shows
-      assertTrue(ash.getItemMeta().getLore().getFirst().startsWith("§7On your gun, "));
+      assertTrue(Said.plain(ash.getItemMeta().getLore().getFirst()).startsWith("On your gun, "));
       assertFalse(ash.getItemMeta().getLore().getFirst().contains("good quality"));
-      assertTrue(ash.getItemMeta().getLore().contains("§7Fitted with leather or fur:"));
+      assertTrue(ash.getItemMeta().getLore().contains(Texts.line("menu.fitted-with", "types", "leather or fur")));
       // one type alone needs no "or"
       assertEquals("leather", InventoryManager.fittingTypes(List.of(PartLoader.getByString("saddle@birch+leather"))));
       assertEquals("birch", string(top.getItem(2), "forge_metal"));
@@ -961,7 +972,7 @@ fur: {kind: animal, tier: 1}
       assertInstanceOf(AssemblyHolder.class, player.getOpenInventory().getTopInventory().getHolder());
 
       // Back returns to the materials; empty clicks are ignored.
-      manager.onInventoryClick(click(holder, 26, named("§eBack")));
+      manager.onInventoryClick(click(holder, 26, button("back")));
       assertInstanceOf(MetalSelectionHolder.class, player.getOpenInventory().getTopInventory().getHolder());
       manager.openFittingSelection(player, "stock", "saddle", "oak");
       manager.onInventoryClick(click(holder, 0, null));
@@ -1024,7 +1035,7 @@ fur: {kind: animal, tier: 1}
     when(chamber.getAmmoFilter()).thenReturn(GunPart.AmmoFilter.POWERED);
     var refused = output(action, barrel, chamber);
     assertEquals(Material.BARRIER, refused.getType());
-    assertEquals("§cThese parts don't make a gun", refused.getItemMeta().getDisplayName());
+    assertEquals(Texts.line("menu.no-gun"), refused.getItemMeta().getDisplayName());
     // A filter alone, and an override filtered down to nothing, are refused too.
     when(barrel.getCalibers()).thenReturn(List.of());
     assertEquals(Material.BARRIER, output(action, barrel, chamber).getType());

@@ -11,12 +11,12 @@ import org.bukkit.persistence.PersistentDataContainer;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 import net.tfminecraft.gunsandgadgets.GunsAndGadgets;
 import net.tfminecraft.gunsandgadgets.guns.GunType;
 import net.tfminecraft.gunsandgadgets.guns.ammunition.Ammunition;
 import net.tfminecraft.gunsandgadgets.guns.parts.GunPart;
 import net.tfminecraft.gunsandgadgets.util.CostFormatter;
+import net.tfminecraft.gunsandgadgets.util.Texts;
 
 public class StatApplier {
     /** As {@link #apply(ItemStack, Collection, boolean, GunType, Ammunition, String)} for a gun of unknown type and shot. */
@@ -60,11 +60,11 @@ public class StatApplier {
                 }
             }
             if(cost.size() > 0) {
-                lore.add(StringFormatter.formatHex("#76de91§lInput:"));
+                lore.add(Texts.line("materials.title"));
                 lore.addAll(CostFormatter.getCostsFormatted(cost));
                 lore.add("");
             }
-            lore.add("§e§lClick to craft");
+            lore.add(Texts.click("menu.click.craft"));
         }
         Multimap<Attribute, AttributeModifier> empty = HashMultimap.create();
         meta.setAttributeModifiers(empty);

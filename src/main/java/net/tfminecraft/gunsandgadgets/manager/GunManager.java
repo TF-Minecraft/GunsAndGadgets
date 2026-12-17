@@ -25,6 +25,7 @@ import net.tfminecraft.gunsandgadgets.shooter.ProjectileShooter;
 import net.tfminecraft.gunsandgadgets.util.Caliber;
 import net.tfminecraft.gunsandgadgets.util.SoundPlayer;
 import net.tfminecraft.gunsandgadgets.utils.GunBrokenMarker;
+import net.tfminecraft.gunsandgadgets.util.Texts;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -68,11 +69,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import io.lumine.mythic.lib.api.item.NBTItem;
-import io.lumine.mythic.lib.api.player.MMOPlayerData;
-import io.lumine.mythic.lib.message.actionbar.ActionBarPriority;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.tfminecraft.tlibs.TLibs;
 import net.tfminecraft.tlibs.character.Characters;
 import net.tfminecraft.tlibs.character.CharacterSession;
@@ -277,7 +274,7 @@ public class GunManager implements Listener {
         }
         // A quick tap lowers the scope without firing: the shot needs a steady scope.
         if (event.getTicksHeldFor() < Cache.scopeSettleTicks) {
-            sendActionBar(event.getPlayer(), "§7Hold the scope until it steadies to fire.");
+            Texts.aboveHotbar(event.getPlayer(), "aiming.too-early");
         } else if (Objects.equals(DrawTimer.gunId(event.getItem()),
                 DrawTimer.gunId(event.getPlayer().getInventory().getItemInMainHand()))) {
             // Only the gun whose scope was released fires (the raised spyglass keeps its gun id).
@@ -367,7 +364,7 @@ public class GunManager implements Listener {
             return;
         }
         if (!draw.isReady(player, gunId)) {
-            sendActionBar(player, "§7Still drawing your gun.");
+            Texts.aboveHotbar(player, "aiming.drawing");
             return;
         }
         reloading.put(id, true);
@@ -445,8 +442,9 @@ public class GunManager implements Listener {
 
         if (taken.equals("none")) {
             if (selected != null) {
-                sendActionBar(player, LegacyComponentSerializer.legacySection().deserialize("§cYou have no "
-                        + getAmmoName(selected) + "§c left. ").append(SWAP_KEY_HINT));
+                // the keybind shows whatever key the player bound to swapping hands
+                Texts.aboveHotbar(player, "ammo.none-left", "shot", getAmmoName(selected),
+                        "key", Component.keybind("key.swapOffhand"));
             }
             reloading.remove(id);
             return;
@@ -457,7 +455,7 @@ public class GunManager implements Listener {
         String ammoId = split[0];
         int takenAmount = Integer.parseInt(split[1]);
         if (calibers.size() > 1) {
-            sendActionBar(player, "§7Loading " + getAmmoName(AmmunitionLoader.getByString(ammoId)));
+            Texts.aboveHotbar(player, "ammo.loading", "shot", getAmmoName(AmmunitionLoader.getByString(ammoId)));
         }
 
         // Save ammo info in PDC (for refund or finalize)
@@ -947,7 +945,7 @@ public class GunManager implements Listener {
             if (countStacks(findAmmo(player, ammo)) > 0) carried.add(ammo);
         }
         if (carried.isEmpty()) {
-            sendActionBar(player, "§cYou carry no shot this gun can fire.");
+            Texts.aboveHotbar(player, "ammo.none-carried");
             return;
         }
 
@@ -964,31 +962,16 @@ public class GunManager implements Listener {
         meta.getPersistentDataContainer().set(selectedAmmoKey, PersistentDataType.STRING, next.getKey());
         item.setItemMeta(meta);
         player.getInventory().setItemInMainHand(item);
-        sendActionBar(player, "§7Next load: " + getAmmoName(next)
-                + " §8(" + countStacks(findAmmo(player, next)) + " carried)");
+        Texts.aboveHotbar(player, "ammo.next", "shot", getAmmoName(next),
+                "count", countStacks(findAmmo(player, next)));
         player.playSound(player.getLocation(), Sound.BLOCK_LEVER_CLICK, 1f, 1.5f);
     }
 
     // Keep the existing legacy text representation of ammunition item names.
     @SuppressWarnings("deprecation")
-    private String getAmmoName(Ammunition ammo) {
-        return StringFormatter.getName(TLibs.getItemAPI().getCreator().getItemFromPath(ammo.getInput())).trim();
+    private Component getAmmoName(Ammunition ammo) {
+        return Texts.coloured(StringFormatter.getName(TLibs.getItemAPI().getCreator().getItemFromPath(ammo.getInput())).trim());
     }
-
-    void sendActionBar(Player player, String legacyText) {
-        sendActionBar(player, LegacyComponentSerializer.legacySection().deserialize(legacyText));
-    }
-
-    void sendActionBar(Player player, Component text) {
-        // Hold MMOCore's stat bar back for two seconds so the message can be read; a null text only reserves it.
-        if (!MMOPlayerData.get(player).getActionBar().show(ActionBarPriority.NORMAL, 40L, (String) null)) return;
-        player.sendActionBar(text);
-    }
-
-    /** "Press [the player's own swap-hands key] to choose another.", whatever key they bound. */
-    static final Component SWAP_KEY_HINT = Component.text("Press ", NamedTextColor.RED)
-            .append(Component.keybind("key.swapOffhand", NamedTextColor.YELLOW))
-            .append(Component.text(" to choose another.", NamedTextColor.RED));
 
 
     /**

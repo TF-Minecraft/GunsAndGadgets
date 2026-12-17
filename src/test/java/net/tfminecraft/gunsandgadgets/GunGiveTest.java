@@ -15,6 +15,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.*;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 class GunGiveTest extends GunsTestSupport {
     CommandSender sender;
@@ -36,15 +37,15 @@ class GunGiveTest extends GunsTestSupport {
     }
     void run(String... args) { assertTrue(command.onCommand(sender,null,"gg",args)); }
     void reject(int index,String value,String message) {
-        clearInvocations(sender); String[] args=valid.clone();args[index]=value;run(args);
-        verify(sender).sendMessage(contains(message)); assertEquals(-1,target.getInventory().first(Material.STICK));
+        Said.clear(); String[] args=valid.clone();args[index]=value;run(args);
+        if(index==1)Said.shared(sender,message);else Said.once(sender,message); assertEquals(-1,target.getInventory().first(Material.STICK));
     }
     @Test void validatesAndGivesWithoutReloadPermission() throws Exception {
         var ctor=GunGiveCommand.class.getDeclaredConstructor();ctor.setAccessible(true);ctor.newInstance();
         Cache.givePermission="";run(valid);Cache.givePermission="custom.staff";
         when(sender.hasPermission("custom.staff")).thenReturn(false);run(valid);
         when(sender.hasPermission("custom.staff")).thenReturn(true);run("give");
-        reject(1,"Offline","online");reject(2,"unknown","type");reject(3,"unknown","part");
+        reject(1,"Offline","No player found called Offline");reject(2,"unknown","type");reject(3,"unknown","part");
         PartLoader.get().put("disabled",part("barrel",true,GunType.RIFLE));reject(3,"disabled","part");
         PartLoader.get().put("pistol",part("barrel",false,GunType.PISTOL));reject(3,"pistol","part");
         // the plain variant of a fitted part only serves old guns: not given as a new one
@@ -53,10 +54,10 @@ class GunGiveTest extends GunsTestSupport {
         run("give","Gunner","rifle","barrel","barrel");
         PartLoader.get().put("stock",part("stock",false,GunType.RIFLE));reject(3,"stock","categories");
         try(var builders=mockConstruction(InventoryManager.class,(b,c)->when(b.hasClassConflict(any(),any())).thenReturn(true))) {
-            run(valid);verify(sender).sendMessage(contains("conflicting"));
+            run(valid);Said.once(sender,"conflicting");
         }
         for(int i=0;i<36;i++)target.getInventory().setItem(i,new ItemStack(Material.STONE));
-        clearInvocations(sender);run(valid);verify(sender).sendMessage(contains("empty inventory"));target.getInventory().clear(); target.getInventory().setItem(0,new ItemStack(Material.AIR));
+        Said.clear();run(valid);Said.once(sender,"empty inventory");target.getInventory().clear(); target.getInventory().setItem(0,new ItemStack(Material.AIR));
         for(Material material:List.of(Material.AIR,Material.BARRIER,Material.STICK)) {
             try(var builders=mockConstruction(InventoryManager.class,(b,c)->when(b.createOutputItem(any(),any(),eq(false))).thenReturn(new ItemStack(material)))) { run(valid); }
         }
@@ -70,7 +71,7 @@ class GunGiveTest extends GunsTestSupport {
             run(valid);
         }
         assertEquals(Map.of(),GunCraftInputs.readFrom(target.getInventory().getItem(target.getInventory().first(Material.STICK))));
-        verify(sender).sendMessage(contains("Gave completed Rifle"));
+        Said.as(MessageType.STAFF,sender,"Gave a completed Rifle to Gunner.");
     }
     List<String> tab(String... args) {return command.onTabComplete(sender,null,"gg",args);}
     @Test void completionUsesSeparatePermission() {

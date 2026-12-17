@@ -1,0 +1,153 @@
+# Every text GunsAndGadgets shows, except the names, lore and stat lines written onto guns.
+# The server's own file only needs the lines it changes. Set a text to "" to stop sending it.
+#
+# <text> normal, <val> values, <accent> names and commands, <hint> "Click to ...", <success>, <warning>,
+# <error>. <bar> is a separator and <bullet> a list mark. {name} is filled in by the plugin.
+
+# Above the hotbar while holding a gun.
+aiming:
+  # {key} is the player's own key for using an item.
+  scope-hint: "Hold <accent>{key}</accent> to look through the scope, release when steady to fire"
+  steady: "<ready>Steady</ready><bar>Release to fire"
+  too-early: "<waiting>Not steady</waiting><bar>Hold the scope until it steadies to fire"
+  drawing: "<busy>Still drawing</busy> your gun"
+ammo:
+  loading: "<busy>Loading</busy> <val>{shot}</val>"
+  next: "Next load: <val>{shot}</val> <sep>(</sep><val>{count}</val> carried<sep>)</sep>"
+  none-carried: "<denied>No shot</denied><bar>You carry none this gun can fire"
+  # {key} is the player's own key for swapping hands.
+  none-left: "<denied>No</denied> <val>{shot}</val> <denied>left</denied><bar>Press <accent>{key}</accent> to choose another"
+
+guns:
+  broken:
+    text: "This gun is broken and cannot be used. Missing parts: <val>{parts}</val>."
+    sound: none
+  retired:
+    text: "This gun's design has been retired. It can no longer be used."
+    sound: none
+
+# An old gun that is taken apart.
+refund:
+  removed: "Your old <val>{gun}</val> was retired and removed."
+  taken-apart: "Your old <val>{gun}</val> was taken apart for its materials:\n{materials}"
+  shots: "Its loaded shots were returned too."
+  unnamed-gun: "gun"
+
+crafting:
+  part-unavailable:
+    text: "One or more parts are no longer available for crafting."
+    sound: none
+  failed:
+    text: "This gun could not be made. Your materials were kept."
+    sound: none
+  no-materials:
+    text: "You lack the materials for this gun."
+    sound: none
+  # {parts} is one callings-of line for each part that asks for a calling.
+  callings-conflict:
+    text: "These parts cannot go together. They are made for different callings:\n{parts}"
+    sound: none
+  callings-of: "  <val>{part}</val>: {callings}"
+  staff-bypass: "Materials were bypassed because you are staff."
+
+gun-types:
+  rifle: "Rifle"
+  pistol: "Pistol"
+  shotgun: "Shotgun"
+  launcher: "Launcher"
+
+menu:
+  title:
+    assembly: "Gun Assembly"
+    type: "Select Gun Type"
+    part: "Select {part}"
+    material: "Select Material"
+    fitting: "Select Fitting"
+  # What a pistol's stock is called.
+  grip: "Grip"
+  type: "<accent>{type}"
+  current-type: "Gun Type: <accent>{type}"
+  no-part: "<error>No part available"
+  part-unavailable: "<error>Part no longer available"
+  not-enough-parts: "<error>Not enough parts"
+  no-gun: "<error>These parts don't make a gun"
+  no-gun-reason: "No shot fits all of them."
+  no-design: "<error>No known design fits these parts"
+  # These follow the shared words "Click to".
+  click:
+    type: "choose this type"
+    change-type: "change gun type"
+    material: "choose the material"
+    fitting: "choose the fitting"
+    craft: "craft"
+  fitted-with: "Fitted with <val>{types}</val>:"
+  fitted-quality: "better quality improves what this part is for."
+  # The kinds of fitting in a list: "leather, wool or feather".
+  fitting-or: "{types} or {last}"
+
+# Lines on the parts in the gunsmith's menus.
+parts:
+  stats: "<header>Stats:"
+  stat: "<bullet>{stat}: {value}"
+  holds: "<bullet>Holds <val>{shots}</val> shots"
+  pellet-spread: "<bullet>Pellet Spread: <val>{width}</val>"
+  spread-wide: "Wide"
+  spread-medium: "Medium"
+  spread-tight: "Tight"
+  loads-powered: "<bullet>Loads powered shot only"
+  loads-plain: "<bullet>Loads plain shot only"
+  silent: "<bullet>Silent: no smoke or muzzle flash"
+
+# How a part would change the gun being made.
+compare:
+  title: "On your gun:"
+  title-metal: "On your gun, in <val>{metal}</val>:"
+  title-quality: "On your gun, <val>{quality}</val>:"
+  good-quality: "good quality"
+  chosen: "<success>On your gun now"
+  no-shot: "<error>No shot fits it with your other parts"
+  no-change: "No change to this gun"
+  better: "<bullet>{stat}: <val>{from}</val> <sep>→</sep> <success>{to}"
+  worse: "<bullet>{stat}: <val>{from}</val> <sep>→</sep> <error>{to}"
+  other: "<bullet>{stat}: <val>{from}</val> <sep>→</sep> <val>{to}"
+
+materials:
+  title: "<header>Input:"
+  line: "<sep>-</sep> {item} <val>{amount}</val>"
+  line-no-amount: "<sep>-</sep> {item}"
+
+command:
+  usage: "Usage: <accent>/gg reload</accent> <sep>|</sep> <accent>/gg refresh</accent> <sep>|</sep> <accent>/gg give <player> <type> <part> [part...]</accent>"
+  give-usage: "Usage: <accent>/gg give <player> <rifle|pistol|shotgun|launcher> <part> [part...]</accent>"
+  reloaded: "Reloaded configs (skins, parts, metals, ammunition, config, messages)."
+  reload-problems: "<warning>Some texts in messages.yml could not be used. Check the server log."
+  refreshed: "Gun stats refreshed."
+  nothing-to-refresh: "Nothing to update on that gun."
+  not-managed:
+    text: "That item is not a managed crafted gun."
+    sound: none
+  refresh-failed:
+    text: "Refresh failed: {reason}"
+    sound: none
+  gave: "Gave a completed <val>{type}</val> to <accent>{player}</accent>."
+  unknown-type:
+    text: "Unknown gun type."
+    sound: none
+  unknown-part:
+    text: "Unknown, disabled or incompatible part: <val>{part}</val>"
+    sound: none
+  one-per-category:
+    text: "Only one part per category is allowed."
+    sound: none
+  categories:
+    text: "Supply exactly these part categories: <val>{categories}</val>"
+    sound: none
+  class-conflict:
+    text: "These parts have conflicting class requirements."
+    sound: none
+  inventory-full:
+    text: "Recipient needs an empty inventory slot."
+    sound: none
+  build-failed:
+    text: "Gun could not be built; check its template, parts and skin."
+    sound: none
