@@ -14,6 +14,7 @@ GunsAndGadgets brings together weapon assembly and gun combat. Players build fir
 - **Projectile combat** — shot trajectories, impacts, sounds, and visual effects support firearm and launcher attacks.
 - **Shot handling** — spread grows while moving, sprinting, airborne or mounted and tightens while crouched; bullet damage can fall off with distance; the headshot bonus is configurable.
 - **Weapon appearances** — skin support keeps custom gun designs connected to their firing and reload states.
+- **Editable texts** — every message and menu text is in `messages.yml`; the server file only needs the lines it changes, and `/gg reload` applies them.
 - **Maintained weapons** — existing guns pick up changed part stats when players join, open world storage, or handle their inventory.
 - **Staff provisioning** — give completed weapons using the same part and design validation as normal assembly.
 

@@ -10,6 +10,7 @@ import net.tfminecraft.gunsandgadgets.cache.Cache;
 import net.tfminecraft.gunsandgadgets.guns.GunType;
 import net.tfminecraft.gunsandgadgets.guns.ammunition.Ammunition;
 import net.tfminecraft.gunsandgadgets.guns.ammunition.Ammunition.AmmoOption;
+import net.tfminecraft.gunsandgadgets.util.Texts;
 import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 /**
@@ -21,8 +22,6 @@ import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 public final class GunSheet {
 
     private static final String LABEL = "#c2b48a";
-    private static final String BETTER = "#76de91";
-    private static final String WORSE = "#FF5555";
 
     /**
      * One line: the full text on the gun, a short text for comparisons, the number that decides
@@ -173,14 +172,14 @@ public final class GunSheet {
             lines.add(change(gone, gone.brief(), "—", 0));
         }
         if (lines.isEmpty()) {
-            lines.add("§7No change to this gun");
+            lines.add(Texts.line("compare.no-change"));
         }
         return lines;
     }
 
     private static String change(Metric metric, String from, String to, double direction) {
-        String colour = direction > 0 ? BETTER : direction < 0 ? WORSE : "§e";
-        return StringFormatter.formatHex("§7■ " + LABEL + metric.label() + "§e: §f" + from + " §7→ " + colour + to);
+        String key = direction > 0 ? "compare.better" : direction < 0 ? "compare.worse" : "compare.other";
+        return Texts.line(key, "stat", metric.label(), "from", from, "to", to);
     }
 
     private static double stat(Map<Stats, Double> totals, Stats stat) {

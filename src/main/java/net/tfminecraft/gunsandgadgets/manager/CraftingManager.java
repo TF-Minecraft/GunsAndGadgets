@@ -27,6 +27,8 @@ import net.tfminecraft.gunsandgadgets.manager.inventory.InventoryManager;
 import net.tfminecraft.gunsandgadgets.manager.inventory.TypeSelectionManager;
 import net.tfminecraft.gunsandgadgets.util.CostFormatter;
 import net.tfminecraft.gunsandgadgets.utils.GunRefunder;
+import net.tfminecraft.gunsandgadgets.util.Texts;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 public class CraftingManager implements Listener {
 
@@ -76,7 +78,7 @@ public class CraftingManager implements Listener {
             GunType chosenType = TypeSelectionManager.getSelectedType(player);
             Collection<GunPart> parts = inv.collectPartsForPlayer(player, chosenType);
             if (hasDisabledPart(parts)) {
-                player.sendMessage("§cOne or more parts are no longer available for crafting.");
+                Texts.send(player, MessageType.ERROR, "crafting.part-unavailable");
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
                 return;
             }
@@ -88,13 +90,13 @@ public class CraftingManager implements Listener {
             // Rebuild the final item (no GUI lines)
             ItemStack crafted = inv.createOutputItem(chosenType, parts, false);
             if (crafted == null || crafted.getType().isAir() || crafted.getType() == Material.BARRIER) {
-                player.sendMessage("§cThis gun could not be made. Your materials were kept.");
+                Texts.send(player, MessageType.ERROR, "crafting.failed");
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
                 return;
             }
 
             if(!hasInputs(player, parts)) {
-                player.sendMessage("§cYou lack the materials for this gun.");
+                Texts.send(player, MessageType.ERROR, "crafting.no-materials");
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
                 return;
             }
@@ -113,7 +115,7 @@ public class CraftingManager implements Listener {
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1f, 1f);
             player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1f, 1.2f);
             if (staffBypass) {
-                player.sendMessage("§eMaterials were bypassed due to staff.");
+                Texts.send(player, MessageType.STAFF, "crafting.staff-bypass");
             }
 
             // Optionally close GUI

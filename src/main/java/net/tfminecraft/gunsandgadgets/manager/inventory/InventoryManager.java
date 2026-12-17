@@ -66,14 +66,19 @@ import net.tfminecraft.gunsandgadgets.util.CostFormatter;
 import net.tfminecraft.gunsandgadgets.utils.GunBrokenMarker;
 import net.tfminecraft.gunsandgadgets.utils.MajorityTierResolver;
 import net.tfminecraft.gunsandgadgets.utils.TierLore;
+import net.tfminecraft.gunsandgadgets.util.Texts;
+import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.Component;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 public class InventoryManager implements Listener {
+    private static final String BACK = "back";
 
     // ---------- OPEN ASSEMBLY (uses per-player selections if valid, else first) ----------
     // Keep the existing legacy text representation, formatting, and exact-string comparisons.
     @SuppressWarnings("deprecation")
     public void openCraftingInventory(Player player) {
-        Inventory inv = Bukkit.createInventory(new AssemblyHolder(), 27, "§6Gun Assembly");
+        Inventory inv = Bukkit.createInventory(new AssemblyHolder(), 27, Texts.title("menu.title.assembly"));
 
         // background
         ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
@@ -100,7 +105,7 @@ public class InventoryManager implements Listener {
                 // ❌ No valid part (permission or none exist) → barrier
                 ItemStack barrier = new ItemStack(Material.BARRIER);
                 ItemMeta bm = barrier.getItemMeta();
-                bm.setDisplayName("§cNo part available");
+                bm.setDisplayName(Texts.line("menu.no-part"));
                 barrier.setItemMeta(bm);
                 inv.setItem(slot, barrier);
             }
@@ -116,14 +121,15 @@ public class InventoryManager implements Listener {
     // Keep the existing legacy text representation, formatting, and exact-string comparisons.
     @SuppressWarnings("deprecation")
     public void openTypeSelection(Player player) {
-        Inventory typeInv = Bukkit.createInventory(new TypeSelectionHolder(), 9, "§6Select Gun Type");
+        Inventory typeInv = Bukkit.createInventory(new TypeSelectionHolder(), 9, Texts.title("menu.title.gun-type"));
         int slot = 0;
         for (GunType type : GunType.values()) {
             ItemStack item = new ItemStack(ForgedLook.typeIconsOn() ? Material.STONE_HOE : Material.PAPER);
             ItemMeta meta = item.getItemMeta();
             ForgedLook.applyTypeIcon(meta, type);
-            meta.setDisplayName("§e" + type.getDisplayName());
-            meta.setLore(List.of("§7Click to choose this type"));
+            meta.setDisplayName(Texts.line("menu.gun-type", "type", type.getDisplayName()));
+            meta.setLore(List.of(Texts.click("menu.click.gun-type")));
+            meta.getPersistentDataContainer().set(menuButtonKey(), PersistentDataType.STRING, type.name());
             item.setItemMeta(meta);
             typeInv.setItem(slot++, item);
         }
@@ -146,19 +152,19 @@ public class InventoryManager implements Listener {
         }
 
         int size = Math.max(9, Math.min(54, ((options.size() + 8) / 9) * 9));
-        Inventory inv = Bukkit.createInventory(new PartSelectionHolder(partCategoryId), size, "§6Select " + categoryName(partCategoryId, chosen));
+        Inventory inv = Bukkit.createInventory(new PartSelectionHolder(partCategoryId), size, Texts.title("menu.title.part", "part", categoryName(partCategoryId, chosen)));
 
         if (options.isEmpty()) {
             // ❌ No available parts → show barrier
             ItemStack barrier = new ItemStack(Material.BARRIER);
             ItemMeta bm = barrier.getItemMeta();
-            bm.setDisplayName("§cNo part available");
+            bm.setDisplayName(Texts.line("menu.no-part"));
             barrier.setItemMeta(bm);
             inv.setItem(size / 2, barrier);
         } else {
             for (GunPart part : options) {
                 ItemStack option = part.isForged() ? createForgedChoiceItem(player, chosen, part)
-                        : createPartItem(part, changeOnGun(player, chosen, part, "§7On your gun:"));
+                        : createPartItem(part, changeOnGun(player, chosen, part, Texts.line("compare.title")));
                 inv.addItem(option);
             }
         }
@@ -182,10 +188,10 @@ public class InventoryManager implements Listener {
         }
         int count = byMetal.isEmpty() ? variants.size() : byMetal.size();
         int size = Math.max(9, Math.min(54, ((count + 1 + 8) / 9) * 9));
-        Inventory inv = Bukkit.createInventory(new MetalSelectionHolder(partCategoryId, baseId), size, "§6Select Material");
+        Inventory inv = Bukkit.createInventory(new MetalSelectionHolder(partCategoryId, baseId), size, Texts.title("menu.title.material"));
         if (byMetal.isEmpty()) {
             for (GunPart variant : variants) {
-                inv.addItem(createPartItem(variant, changeOnGun(player, chosen, variant, "§7On your gun:")));
+                inv.addItem(createPartItem(variant, changeOnGun(player, chosen, variant, Texts.line("compare.title"))));
             }
         } else {
             for (List<GunPart> fitted : byMetal.values()) {
@@ -212,11 +218,11 @@ public class InventoryManager implements Listener {
         // rows up to the last fitting, plus one more only when the back button has no room left in it
         int last = slots.isEmpty() ? -1 : slots.get(slots.size() - 1);
         int size = Math.max(9, Math.min(54, ((last + 1) / 9 + 1) * 9));
-        Inventory inv = Bukkit.createInventory(new FittingSelectionHolder(partCategoryId, baseId, metalId), size, "§6Select Fitting");
+        Inventory inv = Bukkit.createInventory(new FittingSelectionHolder(partCategoryId, baseId, metalId), size, Texts.title("menu.title.fitting"));
         for (int i = 0; i < fitted.size(); i++) {
             if (slots.get(i) < size - 1) {
                 inv.setItem(slots.get(i), createPartItem(fitted.get(i),
-                        changeOnGun(player, chosen, fitted.get(i), "§7On your gun:")));
+                        changeOnGun(player, chosen, fitted.get(i), Texts.line("compare.title"))));
             }
         }
         inv.setItem(size - 1, backButton());
@@ -232,7 +238,8 @@ public class InventoryManager implements Listener {
             if (!types.contains(type)) types.add(type);
         }
         if (types.size() == 1) return types.getFirst();
-        return String.join(", ", types.subList(0, types.size() - 1)) + " or " + types.getLast();
+        return Texts.word("menu.fitting-or",
+                "types", String.join(", ", types.subList(0, types.size() - 1)), "last", types.getLast());
     }
 
     /** Slots for fittings: a new row whenever the quality starts again (leather, then wool, then feather). */
@@ -286,15 +293,15 @@ public class InventoryManager implements Listener {
         GunPart shown = goodQuality(fitted);
         Metal quality = MetalLoader.getByString(shown.getFittingId());
         String label = quality == null ? shown.getFittingId()
-                : quality.getTier() == 2 ? "good quality" : StringFormatter.formatHex(quality.getName()) + "§7";
-        lore.addAll(changeOnGun(player, chosen, shown, "§7On your gun, " + label + ":"));
+                : quality.getTier() == 2 ? Texts.word("compare.good-quality") : quality.getName();
+        lore.addAll(changeOnGun(player, chosen, shown, Texts.line("compare.title-quality", "quality", Texts.coloured(label))));
         lore.add("");
         String types = fittingTypes(fitted);
-        lore.add("§7Fitted with " + types + ":");
-        lore.add("§7better quality improves what this part is for.");
+        lore.add(Texts.line("menu.fitted-with", "types", types));
+        lore.add(Texts.line("menu.fitted-quality"));
         if (Cache.requireInput) {
             lore.add("");
-            lore.add(StringFormatter.formatHex("#76de91§lInput:"));
+            lore.add(Texts.line("materials.title"));
             // the fitting's amount: what the fitted variant costs beyond the plain one
             int amount = 0;
             if (plain != null) {
@@ -303,10 +310,12 @@ public class InventoryManager implements Listener {
                     if (!plain.getCost().containsKey(cost.getKey())) amount = Math.max(amount, cost.getValue());
                 }
             }
-            lore.add("§7- §f" + Character.toUpperCase(types.charAt(0)) + types.substring(1) + (amount > 0 ? " §e" + amount : ""));
+            String kinds = capitalised(types);
+            lore.add(amount > 0 ? Texts.line("materials.line", "item", kinds, "amount", amount)
+                    : Texts.line("materials.line-no-amount", "item", kinds));
         }
         lore.add("");
-        lore.add("§eClick to choose the fitting");
+        lore.add(Texts.click("menu.click.fitting"));
         m.setLore(lore);
         i.setItemMeta(m);
         return i;
@@ -331,7 +340,9 @@ public class InventoryManager implements Listener {
     private ItemStack backButton() {
         ItemStack back = new ItemStack(Material.ARROW);
         ItemMeta bm = back.getItemMeta();
-        bm.setDisplayName("§eBack"); back.setItemMeta(bm);
+        bm.setDisplayName(Texts.back());
+        bm.getPersistentDataContainer().set(menuButtonKey(), PersistentDataType.STRING, BACK);
+        back.setItemMeta(bm);
         return back;
     }
 
@@ -356,10 +367,10 @@ public class InventoryManager implements Listener {
         }
         GunPart shown = representative(player, chosen, part);
         Metal metal = MetalLoader.getByString(shown.getMetalId());
-        String in = metal == null ? "" : ", in " + StringFormatter.formatHex(metal.getName()) + "§7";
-        lore.addAll(changeOnGun(player, chosen, shown, "§7On your gun" + in + ":"));
+        lore.addAll(changeOnGun(player, chosen, shown, metal == null ? Texts.line("compare.title")
+                : Texts.line("compare.title-metal", "metal", Texts.coloured(metal.getName()))));
         lore.add("");
-        lore.add("§eClick to choose the material");
+        lore.add(Texts.click("menu.click.material"));
         m.setLore(lore);
         i.setItemMeta(m);
         return i;
@@ -368,10 +379,22 @@ public class InventoryManager implements Listener {
     /** A part category as a screen title shows it: "Barrel", and "Grip" for a pistol's stock. */
     static String categoryName(String partCategoryId, GunType type) {
         if (partCategoryId.equalsIgnoreCase("stock") && type == GunType.PISTOL) {
-            return "Grip";
+            return Texts.word("menu.grip");
         }
-        String name = partCategoryId.replace('_', ' ');
-        return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        return capitalised(partCategoryId.replace('_', ' '));
+    }
+
+    private static String capitalised(String words) {
+        return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
+    }
+
+    /** Marks the menus' own buttons: {@link #BACK}, or the gun type a button chooses. */
+    private static NamespacedKey menuButtonKey() {
+        return new NamespacedKey(GunsAndGadgets.getInstance(), "menu_button");
+    }
+
+    private static String menuButton(ItemStack clicked) {
+        return clicked.getItemMeta().getPersistentDataContainer().get(menuButtonKey(), PersistentDataType.STRING);
     }
 
     private static NamespacedKey forgeBaseKey() {
@@ -435,9 +458,9 @@ public class InventoryManager implements Listener {
         ItemStack item = new ItemStack(ForgedLook.typeIconsOn() ? Material.STONE_HOE : Material.NETHER_STAR);
         ItemMeta meta = item.getItemMeta();
         ForgedLook.applyTypeIcon(meta, type);
-        meta.setDisplayName("§6Gun Type: §e" + type.getDisplayName());
+        meta.setDisplayName(Texts.line("menu.current-type", "type", type.getDisplayName()));
         List<String> lore = new ArrayList<>();
-        lore.add("§7Click to change gun type");
+        lore.add(Texts.click("menu.click.change-type"));
         meta.setLore(lore);
         item.setItemMeta(meta);
         return item;
@@ -503,13 +526,16 @@ public class InventoryManager implements Listener {
         Set<String> resolved = resolveClasses(parts);
         if (resolved != null) return false; // no conflict
 
-        player.sendMessage("§cThese parts cannot go together. They are made for different callings:");
+        List<Component> callings = new ArrayList<>();
         for (GunPart part : parts) {
             List<String> reqs = part.getClassRequirements();
             if (!reqs.isEmpty()) {
-                player.sendMessage("§7  " + part.getName() + "§c: §7" + String.join("§c, §7", reqs));
+                callings.add(Texts.coloured(Texts.line("crafting.callings-of",
+                        "part", Texts.coloured(part.getName()), "callings", String.join(", ", reqs))));
             }
         }
+        Texts.send(player, MessageType.ERROR, "crafting.callings-conflict",
+                "parts", Component.join(JoinConfiguration.newlines(), callings));
         return true;
     }
 
@@ -570,7 +596,7 @@ public class InventoryManager implements Listener {
             if (part.isDisabled()) {
                 ItemStack barrier = new ItemStack(Material.BARRIER);
                 ItemMeta bm = barrier.getItemMeta();
-                bm.setDisplayName("§cPart no longer available");
+                bm.setDisplayName(Texts.line("menu.part-unavailable"));
                 barrier.setItemMeta(bm);
                 return barrier;
             }
@@ -589,7 +615,7 @@ public class InventoryManager implements Listener {
                     // ❌ Missing at least one part → return barrier
                     ItemStack barrier = new ItemStack(Material.BARRIER);
                     ItemMeta bm = barrier.getItemMeta();
-                    bm.setDisplayName("§cNot enough parts");
+                    bm.setDisplayName(Texts.line("menu.not-enough-parts"));
                     barrier.setItemMeta(bm);
                     return barrier;
                 }
@@ -601,8 +627,8 @@ public class InventoryManager implements Listener {
         if (calibers.isEmpty() && declaresShot(parts)) {
             ItemStack barrier = new ItemStack(Material.BARRIER);
             ItemMeta bm = barrier.getItemMeta();
-            bm.setDisplayName("§cThese parts don't make a gun");
-            bm.setLore(List.of("§7No shot fits all of them."));
+            bm.setDisplayName(Texts.line("menu.no-gun"));
+            bm.setLore(List.of(Texts.line("menu.no-gun-reason")));
             barrier.setItemMeta(bm);
             return barrier;
         }
@@ -612,7 +638,7 @@ public class InventoryManager implements Listener {
         if (skin == null) {
             ItemStack unavailable = new ItemStack(Material.BARRIER);
             ItemMeta unavailableMeta = unavailable.getItemMeta();
-            unavailableMeta.setDisplayName("§cNo known design fits these parts");
+            unavailableMeta.setDisplayName(Texts.line("menu.no-design"));
             unavailable.setItemMeta(unavailableMeta);
             return unavailable;
         }
@@ -917,7 +943,7 @@ public class InventoryManager implements Listener {
         Collection<GunPart> current = collectPartsForPlayer(player, chosen);
         List<String> lines = new ArrayList<>();
         if (current.stream().anyMatch(part -> part.getId().equals(candidate.getId()))) {
-            lines.add("§aOn your gun now");
+            lines.add(Texts.line("compare.chosen"));
             return lines;
         }
         // The candidate takes its slot's place (the gun has one part per slot, and the candidate's
@@ -928,7 +954,7 @@ public class InventoryManager implements Listener {
         }
         lines.add(heading);
         if (strongestShot(resolveCalibers(swapped), 0) == null && declaresShot(swapped)) {
-            lines.add("§cNo shot fits it with your other parts");
+            lines.add(Texts.line("compare.no-shot"));
             return lines;
         }
         lines.addAll(GunSheet.compare(sheet(chosen, current), sheet(chosen, swapped)));
@@ -1054,14 +1080,11 @@ public class InventoryManager implements Listener {
         } else if (!part.isForged() && !part.getStats().isEmpty()) {
             // Add stats
             lore.add(""); // spacer line
-            lore.add(StringFormatter.formatHex("#b38e88§lStats:"));
+            lore.add(Texts.line("parts.stats"));
 
             for (Map.Entry<Stats, Double> entry : part.getStats().entrySet()) {
                 Stats stat = entry.getKey();
                 double value = entry.getValue();
-
-                // Fixed color for stat names
-                String statColor = "#c2b48a"; // cyan-ish for readability
 
                 // Dynamic color for values
                 String valueColor;
@@ -1077,10 +1100,8 @@ public class InventoryManager implements Listener {
                     valueColor = "#55FF55"; // green
                 }
 
-                // Format line
-                String line = "§7■ "+statColor + stat.getDisplayName()
-                            + "§e: " + valueColor + PartForge.format(value);
-                lore.add(StringFormatter.formatHex(line));
+                lore.add(Texts.line("parts.stat", "stat", stat.getDisplayName(), "value",
+                        Texts.coloured(StringFormatter.formatHex(valueColor + PartForge.format(value)))));
             }
         }
 
@@ -1091,7 +1112,7 @@ public class InventoryManager implements Listener {
 
         if(part.hasCost() && Cache.requireInput) {
             lore.add(""); // spacer line
-            lore.add(StringFormatter.formatHex("#76de91§lInput:"));
+            lore.add(Texts.line("materials.title"));
             lore.addAll(CostFormatter.getCostsFormatted(part.getCost()));
         }
 
@@ -1140,16 +1161,15 @@ public class InventoryManager implements Listener {
             ItemStack clicked = event.getCurrentItem();
             if (clicked == null || !clicked.hasItemMeta()) return;
 
-            String name = clicked.getItemMeta().getDisplayName();
-            if (name.equals("§eBack")) {
+            String button = menuButton(clicked);
+            if (BACK.equals(button)) {
                 openCraftingInventory(player);
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
                 return;
             }
 
-            String clean = name.replace("§e", "").trim();
             for (GunType type : GunType.values()) {
-                if (type.getDisplayName().equalsIgnoreCase(clean)) {
+                if (type.name().equals(button)) {
                     TypeSelectionManager.setSelectedType(player, type);
                     // reset selected parts to avoid invalid leftovers
                     SelectedPartsManager.clear(player);
@@ -1169,8 +1189,7 @@ public class InventoryManager implements Listener {
             if (clicked == null || !clicked.hasItemMeta()) return;
 
             // back button
-            String dn = clicked.getItemMeta().getDisplayName();
-            if ("§eBack".equals(dn)) {
+            if (BACK.equals(menuButton(clicked))) {
                 openCraftingInventory(player);
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
                 return;
@@ -1191,7 +1210,7 @@ public class InventoryManager implements Listener {
 
             ItemStack clicked = event.getCurrentItem();
             if (clicked == null || !clicked.hasItemMeta()) return;
-            if ("§eBack".equals(clicked.getItemMeta().getDisplayName())) {
+            if (BACK.equals(menuButton(clicked))) {
                 openPartSelection(player, holder.getPartId());
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
                 return;
@@ -1212,7 +1231,7 @@ public class InventoryManager implements Listener {
 
             ItemStack clicked = event.getCurrentItem();
             if (clicked == null || !clicked.hasItemMeta()) return;
-            if ("§eBack".equals(clicked.getItemMeta().getDisplayName())) {
+            if (BACK.equals(menuButton(clicked))) {
                 openMetalSelection(player, holder.getPartId(), holder.getBaseId());
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1f);
                 return;

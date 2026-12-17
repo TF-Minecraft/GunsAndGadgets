@@ -11,7 +11,9 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockbukkit.mockbukkit.*;
 import org.mockito.MockedStatic;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(Said.class)
 abstract class GunsTestSupport {
   @TempDir Path temp;
   ServerMock server;
@@ -27,6 +29,8 @@ abstract class GunsTestSupport {
     when(plugin.getLogger()).thenReturn(Logger.getLogger("GunsTest"));
     when(plugin.getDataFolder()).thenReturn(temp.toFile());
     when(plugin.isEnabled()).thenReturn(true);
+    when(plugin.getResource(anyString()))
+        .thenAnswer(call -> GunsTestSupport.class.getResourceAsStream("/" + call.getArgument(0)));
     plugins = mockStatic(GunsAndGadgets.class, CALLS_REAL_METHODS);
     plugins.when(GunsAndGadgets::getInstance).thenReturn(plugin);
     GunsAndGadgets.getRevisionTracker().load(temp.toFile());

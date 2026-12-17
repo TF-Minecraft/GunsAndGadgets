@@ -14,12 +14,12 @@ import net.tfminecraft.gunsandgadgets.guns.stats.GunSheet;
 import net.tfminecraft.gunsandgadgets.guns.stats.GunStats;
 import net.tfminecraft.gunsandgadgets.guns.stats.StatApplier;
 import net.tfminecraft.gunsandgadgets.guns.stats.Stats;
-import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.*;
+import net.tfminecraft.gunsandgadgets.util.Texts;
 
 class GunSheetTest extends GunsTestSupport {
 
@@ -158,14 +158,15 @@ class GunSheetTest extends GunsTestSupport {
     assertEquals(
         List.of("■ Damage: 10 per hit → 11 per hit", "■ Reload: 3 s → 3.3 s"),
         strip(lines));
-    assertTrue(lines.get(0).endsWith(StringFormatter.formatHex("#76de91") + "11 per hit"), lines.get(0));
-    assertTrue(lines.get(1).endsWith(StringFormatter.formatHex("#FF5555") + "3.3 s"), lines.get(1));
-    assertEquals(List.of("§7No change to this gun"), GunSheet.compare(before, before));
+    assertEquals(Texts.line("compare.better", "stat", "Damage", "from", "10 per hit", "to", "11 per hit"), lines.get(0));
+    assertEquals(Texts.line("compare.worse", "stat", "Reload", "from", "3 s", "to", "3.3 s"), lines.get(1));
+    assertEquals(List.of(Texts.line("compare.no-change")), GunSheet.compare(before, before));
     // a gun with no shot against one with a shot: neither is called better
     var noShot = GunSheet.compare(GunSheet.of(GunType.RIFLE, stats(), null, null), before);
-    assertTrue(noShot.get(0).endsWith("§e10 per hit"), noShot.get(0));
+    assertEquals("■ Damage: 100% → 10 per hit", Said.plain(noShot.get(0)));
+    assertEquals(Texts.line("compare.other", "stat", "Damage", "from", "100%", "to", "10 per hit"), noShot.get(0));
     // fire rate on a single-shot gun changes nothing it lists (with the reload rule off)
-    assertEquals(List.of("§7No change to this gun"), GunSheet.compare(
+    assertEquals(List.of(Texts.line("compare.no-change")), GunSheet.compare(
         GunSheet.of(GunType.RIFLE, stats(), null, null), GunSheet.of(GunType.RIFLE, stats(Stats.FIRE_RATE, 10), null, null)));
     // a line only one gun has: the pellet cone of a scattergun, or the magazine of a revolver
     var scatter = shot("amount: 6\nstats: [damage 1]");
@@ -177,7 +178,7 @@ class GunSheetTest extends GunsTestSupport {
     assertTrue(strip(GunSheet.compare(revolver, single)).contains("■ Pellet cone: — → 10°"));
     // the cone has no better side
     assertTrue(GunSheet.compare(single, GunSheet.of(GunType.SHOTGUN, stats(Stats.SPREAD, 20), scatter, "Scatter"))
-        .stream().anyMatch(l -> l.endsWith("§e20°")));
+        .stream().anyMatch(l -> l.equals(Texts.line("compare.other", "stat", "Pellet cone", "from", "10°", "to", "20°"))));
     for (GunSheet.Metric metric : before.metrics()) {
       assertNotNull(metric.key());
     }

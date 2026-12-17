@@ -19,13 +19,13 @@ import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.tfminecraft.gunsandgadgets.cache.Cache;
 import net.tfminecraft.gunsandgadgets.guns.parts.GunPart;
 import net.tfminecraft.gunsandgadgets.guns.parts.GunPart.PartOption;
 import net.tfminecraft.gunsandgadgets.guns.skins.ForgedLook;
 import net.tfminecraft.gunsandgadgets.guns.skins.SkinData;
 import net.tfminecraft.gunsandgadgets.guns.skins.SkinState;
+import net.tfminecraft.gunsandgadgets.util.Texts;
 
 /**
  * Aiming (config.yml {@code aiming}): crouching with a loaded, drawn gun raises it to the eye. The
@@ -177,7 +177,7 @@ public final class Aiming {
         }
         if (player.getActiveItemUsedTime() >= Cache.scopeSettleTicks && steadied.add(player.getUniqueId())) {
             player.playSound(player.getLocation(), Sound.BLOCK_TRIPWIRE_CLICK_ON, 0.6f, 1.6f);
-            guns.sendActionBar(player, "§aSteady. §7Release to fire.");
+            Texts.aboveHotbar(player, "aiming.steady");
         }
     }
 
@@ -202,9 +202,7 @@ public final class Aiming {
         zoom(player, true);
         ItemStack item = guns.applyModel(held, skin, SkinState.ADS);
         if (scoped(item)) {
-            guns.sendActionBar(player, Component.text("Hold ", NamedTextColor.GRAY)
-                    .append(Component.keybind("key.use", NamedTextColor.YELLOW))
-                    .append(Component.text(" to look through the scope, release when steady to fire.", NamedTextColor.GRAY)));
+            Texts.aboveHotbar(player, "aiming.scope-hint", "key", Component.keybind("key.use"));
         }
         player.getInventory().setItemInMainHand(item);
     }

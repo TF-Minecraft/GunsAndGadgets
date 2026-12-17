@@ -16,7 +16,8 @@ public class CostFormatter {
         for (String path : new TreeSet<>(map.keySet())) {
             int amount = map.get(path);
             ItemStack i = TLibs.getItemAPI().getCreator().getItemFromPath(path);
-            result.add("§7- §f"+StringFormatter.getName(i)+" §e"+amount);
+            result.add(Texts.line("materials.line",
+                    "item", Texts.coloured(StringFormatter.getName(i)), "amount", amount));
         }
         return result;
     }

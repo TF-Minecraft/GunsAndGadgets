@@ -22,6 +22,7 @@ import org.bukkit.inventory.*;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 /** Old guns taken apart for their materials. */
 class GunRefundTest extends GunsTestSupport {
@@ -145,12 +146,11 @@ class GunRefundTest extends GunsTestSupport {
       verify(remove).run();
       verify(inventory, times(2)).addItem(any(ItemStack[].class));
       verify(world).dropItemNaturally(any(), eq(over));
-      verify(player).sendMessage("§eYour old §7Old Musket§e was taken apart for its materials:");
-      verify(player).sendMessage("- Iron 70");
+      Said.as(MessageType.WARNING, player, "Your old Old Musket was taken apart for its materials:\n- Iron 70");
       // a free gun is just removed
       assertTrue(GunRefunder.takeApart(player, gun(null, Map.of()), remove));
-      verify(player).sendMessage("§eYour old gun§e was retired and removed.");
-      verify(player, never()).sendMessage("§7Its loaded shots were returned too.");
+      Said.as(MessageType.WARNING, player, "Your old gun was retired and removed.");
+      Said.times(0, player, "loaded shots");
       // loaded shots come back with it: three in each of the two guns
       ItemStack loaded = gun("Loaded", Map.of());
       assertNull(GunRefunder.loadedShots(loaded)); // empty
@@ -169,7 +169,7 @@ class GunRefundTest extends GunsTestSupport {
       when(api.getCreator().getItemFromPath("m.utils.ball")).thenReturn(new ItemStack(Material.IRON_NUGGET));
       assertEquals(6, GunRefunder.loadedShots(loaded).getAmount());
       assertTrue(GunRefunder.takeApart(player, loaded, remove));
-      verify(player).sendMessage("§7Its loaded shots were returned too.");
+      Said.once(player, "Its loaded shots were returned too.");
     }
   }
 

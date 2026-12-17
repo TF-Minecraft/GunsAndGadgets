@@ -18,6 +18,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.*;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 class GunsLifecycleCommandTest extends GunsTestSupport {
   @Test
@@ -113,7 +114,7 @@ class GunsLifecycleCommandTest extends GunsTestSupport {
       assertDoesNotThrow(plugin::onEnable);
 
       assertTrue(guns.constructed().isEmpty());
-      verify(logger).severe(contains("TLibs 2.3.0 or newer"));
+      verify(logger).severe(contains("TLibs 2.9.0 or newer"));
       verify(manager).disablePlugin(plugin);
       verify(plugin, never()).createConfigs();
       verify(plugin, never()).loadConfigs();
@@ -143,30 +144,36 @@ class GunsLifecycleCommandTest extends GunsTestSupport {
     CommandSender sender = mock(CommandSender.class);
     execute(sender);
     execute(sender, "unknown");
-    verify(sender, times(2)).sendMessage("§eUsage: /gg reload | /gg refresh | /gg give <player> <type> <part> [part...]");
+    Said.times(2, sender, "Usage: /gg reload | /gg refresh | /gg give <player> <type> <part> [part...]");
     execute(sender, "reload");
     verify(plugin, never()).reload();
-    verify(sender).sendMessage(contains("do not have permission to reload"));
+    Said.shared(sender, "don't have permission");
     when(sender.hasPermission("gunsandgadgets.reload")).thenReturn(true);
     execute(sender, "RELOAD");
     verify(plugin).reload();
-    verify(sender).sendMessage(contains("Reloaded configs"));
+    Said.once(sender, "Reloaded configs");
+    Said.times(0, sender, "could not be used");
+    try (var texts = mockStatic(net.tfminecraft.gunsandgadgets.util.Texts.class, CALLS_REAL_METHODS)) {
+      texts.when(net.tfminecraft.gunsandgadgets.util.Texts::hasProblems).thenReturn(true);
+      execute(sender, "reload");
+    }
+    Said.once(sender, "could not be used");
   }
 
   @Test
   void refreshEnforcesPermissionPlayerAndManagedItemRequirements() {
     CommandSender console = mock(CommandSender.class);
     execute(console, "refresh");
-    verify(console).sendMessage(contains("do not have permission to refresh"));
+    Said.shared(console, "don't have permission");
     when(console.hasPermission("gunsandgadgets.reload")).thenReturn(true);
     execute(console, "refresh");
-    verify(console).sendMessage(contains("only be used by a player"));
+    Said.shared(console, "Only players");
     Player player = mock(Player.class);
     PlayerInventory inventory = mock(PlayerInventory.class);
     when(player.hasPermission("gunsandgadgets.reload")).thenReturn(true);
     when(player.getInventory()).thenReturn(inventory);
     execute(player, "refresh");
-    verify(player).sendMessage("§cThat item is not a managed crafted gun.");
+    Said.as(MessageType.ERROR, player, "That item is not a managed crafted gun.");
   }
 
   @Test
@@ -186,12 +193,12 @@ class GunsLifecycleCommandTest extends GunsTestSupport {
               GunStatRefresher.RefreshResult.unchanged(),
               GunStatRefresher.RefreshResult.updated(rebuilt, List.of()));
       execute(player, "refresh");
-      verify(player).sendMessage("§cRefresh failed: missing receiver");
+      Said.as(MessageType.ERROR, player, "Refresh failed: missing receiver");
       execute(player, "refresh");
-      verify(player).sendMessage("§eNothing to update on that gun.");
+      Said.as(MessageType.STAFF, player, "Nothing to update on that gun.");
       execute(player, "refresh");
       verify(inventory).setItemInMainHand(rebuilt);
-      verify(player).sendMessage("§aGun stats refreshed.");
+      Said.as(MessageType.STAFF, player, "Gun stats refreshed.");
     }
   }
 
