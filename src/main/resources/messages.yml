@@ -18,13 +18,10 @@ ammo:
   # {key} is the player's own key for swapping hands.
   none-left: "<denied>No</denied> <val>{shot}</val> <denied>left</denied><bar>Press <accent>{key}</accent> to choose another"
 
+# Said once for each gun.
 guns:
-  broken:
-    text: "This gun is broken and cannot be used. Missing parts: <val>{parts}</val>."
-    sound: none
-  retired:
-    text: "This gun's design has been retired. It can no longer be used."
-    sound: none
+  broken: "<error>This gun is broken and cannot be used. Missing parts: <val>{parts}</val>."
+  retired: "<error>This gun's design has been retired. It can no longer be used."
 
 # An old gun that is taken apart.
 refund:

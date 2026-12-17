@@ -72,7 +72,8 @@ public final class GunBrokenMarker {
                         + (player != null ? " (holder: " + player.getName() + ")" : ""));
         if (player != null && gunId != null && !WARNED_GUN_IDS.contains(gunId)) {
             WARNED_GUN_IDS.add(gunId);
-            Texts.send(player, MessageType.ERROR, "guns.broken", "parts", missing);
+            // not an error: that type drops the same words for a second gun within half a second
+            Texts.send(player, MessageType.INFO, "guns.broken", "parts", missing);
         }
     }
 
@@ -82,7 +83,7 @@ public final class GunBrokenMarker {
             GunsAndGadgets.getInstance().getLogger().info(
                     "[GunsAndGadgets] Gun " + gunId + " uses retired parts: " + String.join(", ", retiredIds)
                             + " (holder: " + player.getName() + ")");
-            Texts.send(player, MessageType.ERROR, "guns.retired");
+            Texts.send(player, MessageType.INFO, "guns.retired");
         }
     }
 
