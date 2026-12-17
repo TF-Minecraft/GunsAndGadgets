@@ -56,13 +56,13 @@ gun-types:
 menu:
   title:
     assembly: "Gun Assembly"
-    type: "Select Gun Type"
+    gun-type: "Select Gun Type"
     part: "Select {part}"
     material: "Select Material"
     fitting: "Select Fitting"
   # What a pistol's stock is called.
   grip: "Grip"
-  type: "<accent>{type}"
+  gun-type: "<accent>{type}"
   current-type: "Gun Type: <accent>{type}"
   no-part: "<error>No part available"
   part-unavailable: "<error>Part no longer available"
@@ -72,7 +72,7 @@ menu:
   no-design: "<error>No known design fits these parts"
   # These follow the shared words "Click to".
   click:
-    type: "choose this type"
+    gun-type: "choose this type"
     change-type: "change gun type"
     material: "choose the material"
     fitting: "choose the fitting"

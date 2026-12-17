@@ -71,6 +71,18 @@ class TextsTest {
     }
   }
 
+  /** A changed line alone under its section would be read as a setting of one message. */
+  @Test
+  void noTextIsNamedLikeASetting() {
+    YamlConfiguration file = file();
+    Set<String> settings = Set.of("text", "subtitle", "type", "theme", "prefix", "channel", "sound");
+    for (String key : file.getKeys(true)) {
+      ConfigurationSection section = file.getConfigurationSection(key);
+      if (section == null || section.isSet("text")) continue;
+      assertTrue(Collections.disjoint(settings, section.getKeys(false)), key);
+    }
+  }
+
   @Test
   void playersNeverSeeThePluginsName() {
     for (String key : keys()) assertFalse(Texts.word(key).contains("GunsAndGadgets"), key);

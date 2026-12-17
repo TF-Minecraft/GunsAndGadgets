@@ -121,14 +121,14 @@ public class InventoryManager implements Listener {
     // Keep the existing legacy text representation, formatting, and exact-string comparisons.
     @SuppressWarnings("deprecation")
     public void openTypeSelection(Player player) {
-        Inventory typeInv = Bukkit.createInventory(new TypeSelectionHolder(), 9, Texts.title("menu.title.type"));
+        Inventory typeInv = Bukkit.createInventory(new TypeSelectionHolder(), 9, Texts.title("menu.title.gun-type"));
         int slot = 0;
         for (GunType type : GunType.values()) {
             ItemStack item = new ItemStack(ForgedLook.typeIconsOn() ? Material.STONE_HOE : Material.PAPER);
             ItemMeta meta = item.getItemMeta();
             ForgedLook.applyTypeIcon(meta, type);
-            meta.setDisplayName(Texts.line("menu.type", "type", type.getDisplayName()));
-            meta.setLore(List.of(Texts.click("menu.click.type")));
+            meta.setDisplayName(Texts.line("menu.gun-type", "type", type.getDisplayName()));
+            meta.setLore(List.of(Texts.click("menu.click.gun-type")));
             meta.getPersistentDataContainer().set(menuButtonKey(), PersistentDataType.STRING, type.name());
             item.setItemMeta(meta);
             typeInv.setItem(slot++, item);

@@ -361,7 +361,7 @@ class InventoryManagerTest {
     assertInstanceOf(TypeSelectionHolder.class, top.getHolder());
     for (int i = 0; i < GunType.values().length; i++)
       assertEquals(
-          Texts.line("menu.type", "type", GunType.values()[i].getDisplayName()),
+          Texts.line("menu.gun-type", "type", GunType.values()[i].getDisplayName()),
           top.getItem(i).getItemMeta().getDisplayName());
   }
 
