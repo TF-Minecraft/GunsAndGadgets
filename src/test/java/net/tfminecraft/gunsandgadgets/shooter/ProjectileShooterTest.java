@@ -28,6 +28,22 @@ import org.mockbukkit.mockbukkit.*;
 import org.mockito.*;
 
 class ProjectileShooterTest {
+  @Test
+  void onlyCoreTrainingTargetsReceiveHeadshotsAndPierceOverflow() {
+    Mannequin target = mock(Mannequin.class);
+    when(target.getBoundingBox()).thenReturn(new BoundingBox(0, 0, 0, 1, 2, 1));
+    Location head = new Location(null, 0, 1.5, 0);
+    var owner = mock(org.bukkit.plugin.Plugin.class);
+    var value = new org.bukkit.metadata.FixedMetadataValue(owner, 20.0);
+    when(target.getMetadata("tfmccore_training_reduction")).thenReturn(List.of(value));
+    when(owner.getName()).thenReturn("Other");
+    assertFalse(ProjectileShooter.isHeadshot(target, head));
+    when(owner.getName()).thenReturn("TFMCCore");
+    assertTrue(ProjectileShooter.isHeadshot(target, head));
+    assertFalse(ProjectileShooter.isHeadshot(target, head.subtract(0, .01, 0)));
+    assertEquals(20, ProjectileShooter.damageReduction.applyAsDouble(target));
+  }
+
   ServerMock server;
   GunsAndGadgets plugin;
   Player player;

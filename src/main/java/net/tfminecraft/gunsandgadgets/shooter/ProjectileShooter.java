@@ -407,8 +407,19 @@ public class ProjectileShooter {
 
 
 
-    private static boolean isHeadshot(LivingEntity entity, Location hitPoint) {
-        if (!(entity instanceof Player)) return false;
+    // TFMCCore attaches this transient value only while managing a Tutorial target.
+    static Double trainingReduction(LivingEntity target) {
+        if (target instanceof org.bukkit.entity.Mannequin) {
+            for (var value : target.getMetadata("tfmccore_training_reduction")) {
+                var owner = value.getOwningPlugin();
+                if (owner != null && "TFMCCore".equals(owner.getName())) return value.asDouble();
+            }
+        }
+        return null;
+    }
+
+    static boolean isHeadshot(LivingEntity entity, Location hitPoint) {
+        if (!(entity instanceof Player) && trainingReduction(entity) == null) return false;
 
         BoundingBox box = entity.getBoundingBox();
         double headThreshold = box.getMinY() + (box.getHeight() * 0.75); // top 25%
@@ -608,6 +619,8 @@ public class ProjectileShooter {
 
     /** The target's DAMAGE_REDUCTION stat (percent), 0 for anything MythicLib doesn't track. */
     static java.util.function.ToDoubleFunction<LivingEntity> damageReduction = target -> {
+        Double training = trainingReduction(target);
+        if (training != null) return training;
         MMOPlayerData data = MMOPlayerData.getOrNull(target);
         return data == null ? 0.0 : data.getStatMap().getStat("DAMAGE_REDUCTION");
     };
