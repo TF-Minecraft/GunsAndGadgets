@@ -35,7 +35,8 @@ class ProjectileShooterTest {
     Location head = new Location(null, 0, 1.5, 0);
     var owner = mock(org.bukkit.plugin.Plugin.class);
     var value = new org.bukkit.metadata.FixedMetadataValue(owner, 20.0);
-    when(target.getMetadata("tfmccore_training_reduction")).thenReturn(List.of(value));
+    var expired = mock(org.bukkit.metadata.MetadataValue.class);
+    when(target.getMetadata("tfmccore_training_reduction")).thenReturn(List.of(expired, value));
     when(owner.getName()).thenReturn("Other");
     assertFalse(ProjectileShooter.isHeadshot(target, head));
     when(owner.getName()).thenReturn("TFMCCore");
