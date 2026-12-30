@@ -1,18 +1,17 @@
 package net.tfminecraft.gunsandgadgets.guns;
 
+import java.util.Locale;
+
+import net.tfminecraft.gunsandgadgets.util.Texts;
+
 public enum GunType {
-    RIFLE("Rifle"),
-    PISTOL("Pistol"),
-    SHOTGUN("Shotgun"),
-    LAUNCHER("Launcher");
+    RIFLE,
+    PISTOL,
+    SHOTGUN,
+    LAUNCHER;
 
-    private final String displayName;
-
-    GunType(String displayName) {
-        this.displayName = displayName;
-    }
-
+    /** "Rifle", as the menus show it. */
     public String getDisplayName() {
-        return displayName;
+        return Texts.word("gun-types." + name().toLowerCase(Locale.ROOT));
     }
 }

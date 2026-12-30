@@ -18,6 +18,7 @@ import net.tfminecraft.gunsandgadgets.manager.GunManager;
 import net.tfminecraft.gunsandgadgets.manager.GunRefreshListener;
 import net.tfminecraft.gunsandgadgets.manager.inventory.InventoryManager;
 import net.tfminecraft.gunsandgadgets.utils.RevisionTracker;
+import net.tfminecraft.gunsandgadgets.util.Texts;
 import net.tfminecraft.tlibs.character.Characters;
 
 public class GunsAndGadgets extends JavaPlugin {
@@ -37,8 +38,9 @@ public class GunsAndGadgets extends JavaPlugin {
 	public void onEnable() {
 		try {
 			Characters.available();
+			Texts.load(this);
 		} catch (LinkageError error) {
-			getLogger().severe("GunsAndGadgets requires TLibs 2.3.0 or newer. Update TLibs and restart the server.");
+			getLogger().severe("GunsAndGadgets requires TLibs 2.9.0 or newer. Update TLibs and restart the server.");
 			getServer().getPluginManager().disablePlugin(this);
 			return;
 		}
@@ -122,11 +124,12 @@ public class GunsAndGadgets extends JavaPlugin {
 		skinLoader.load(new File(getDataFolder(), "skins.yml"));
 	}
 
-	/** Reload all YAML configs from disk (including skins.yml). */
+	/** Reload all YAML configs from disk (including skins.yml and messages.yml). */
 	public void reload() {
 		loadConfigs();
+		Texts.reload();
 		revisionTracker.flush();
-		getLogger().info("Reloaded configs (skins, parts, metals, ammunition, config).");
+		getLogger().info("Reloaded configs (skins, parts, metals, ammunition, config, messages).");
 	}
 
 	public static RevisionTracker getRevisionTracker() {

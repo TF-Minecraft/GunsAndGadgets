@@ -19,7 +19,11 @@ import org.bukkit.inventory.*;
 import org.junit.jupiter.api.*;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockito.MockedStatic;
+import net.tfminecraft.gunsandgadgets.Said;
+import org.junit.jupiter.api.extension.ExtendWith;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
+@ExtendWith(Said.class)
 class CraftingManagerTest {
   CraftingManager manager;
   InventoryManager assembly;
@@ -114,7 +118,7 @@ class CraftingManagerTest {
     }
     verify(inventory, never()).addItem(any(ItemStack.class));
     verify(player, never()).closeInventory();
-    verify(player, times(3)).sendMessage(contains("could not be made"));
+    Said.times(3, player, "could not be made");
   }
 
   @Test
@@ -137,6 +141,7 @@ class CraftingManagerTest {
     assertEquals(5, material.getAmount());
     assertEquals(Map.of(), GunCraftInputs.readFrom(crafted));
     verify(inventory).addItem(crafted);
+    Said.as(MessageType.STAFF, player, "Materials were bypassed because you are staff.");
   }
 
   @Test
@@ -145,7 +150,7 @@ class CraftingManagerTest {
     manager.onCraft(click);
     assertEquals(2, material.getAmount());
     verify(inventory, never()).addItem(any(ItemStack.class));
-    verify(player).sendMessage("§cYou lack the materials for this gun.");
+    Said.as(MessageType.ERROR, player, "You lack the materials for this gun.");
   }
 
   @Test

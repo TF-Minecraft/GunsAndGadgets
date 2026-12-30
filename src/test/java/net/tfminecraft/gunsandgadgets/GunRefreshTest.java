@@ -173,11 +173,11 @@ class GunRefreshTest extends GunsTestSupport {
     GunBrokenMarker.notifyBroken(player, null, null, List.of("barrel"));
     GunBrokenMarker.notifyBroken(player, null, id, List.of("barrel"));
     GunBrokenMarker.notifyBroken(player, null, id, List.of("barrel"));
-    verify(player).sendMessage(contains("gun is broken"));
+    Said.once(player, "gun is broken and cannot be used. Missing parts: barrel.");
     GunBrokenMarker.clearWarningSession(null);
     GunBrokenMarker.clearWarningSession(id);
     GunBrokenMarker.notifyBroken(player, null, id, List.of("barrel"));
-    verify(player, times(2)).sendMessage(contains("gun is broken"));
+    Said.times(2, player, "gun is broken");
     GunBrokenMarker.clearWarningSession(id);
   }
 
@@ -395,7 +395,7 @@ class GunRefreshTest extends GunsTestSupport {
     GunBrokenMarker.notifyRetired(player, null, List.of("old"));
     GunBrokenMarker.notifyRetired(player, id, List.of("old"));
     GunBrokenMarker.notifyRetired(player, id, List.of("old"));
-    verify(player).sendMessage(contains("design has been retired"));
+    Said.once(player, "design has been retired");
     GunBrokenMarker.clearWarningSession("retired:" + id);
   }
 }

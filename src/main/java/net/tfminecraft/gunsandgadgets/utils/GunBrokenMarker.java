@@ -10,6 +10,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import net.tfminecraft.gunsandgadgets.GunsAndGadgets;
+import net.tfminecraft.gunsandgadgets.util.Texts;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 /**
  * Marks guns with missing stamped parts as BROKEN and blocks use.
@@ -70,7 +72,8 @@ public final class GunBrokenMarker {
                         + (player != null ? " (holder: " + player.getName() + ")" : ""));
         if (player != null && gunId != null && !WARNED_GUN_IDS.contains(gunId)) {
             WARNED_GUN_IDS.add(gunId);
-            player.sendMessage("§cThis gun is broken (missing parts: " + missing + "). It cannot be used.");
+            // not an error: that type drops the same words for a second gun within half a second
+            Texts.send(player, MessageType.INFO, "guns.broken", "parts", missing);
         }
     }
 
@@ -80,7 +83,7 @@ public final class GunBrokenMarker {
             GunsAndGadgets.getInstance().getLogger().info(
                     "[GunsAndGadgets] Gun " + gunId + " uses retired parts: " + String.join(", ", retiredIds)
                             + " (holder: " + player.getName() + ")");
-            player.sendMessage("§cThis gun's design has been retired. It can no longer be used.");
+            Texts.send(player, MessageType.INFO, "guns.retired");
         }
     }
 

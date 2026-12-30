@@ -13,6 +13,9 @@ import org.bukkit.inventory.ItemStack;
 
 import net.tfminecraft.gunsandgadgets.GunsAndGadgets;
 import net.tfminecraft.gunsandgadgets.utils.GunStatRefresher;
+import net.tfminecraft.gunsandgadgets.util.Texts;
+import net.tfminecraft.tlibs.feedback.SharedText;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 /**
  * {@code /gg reload} and {@code /gg refresh} — GunsAndGadgets admin commands.
@@ -22,7 +25,7 @@ public final class GgCommand implements CommandExecutor, TabCompleter {
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		if (args.length == 0) {
-			sender.sendMessage("§eUsage: /gg reload | /gg refresh | /gg give <player> <type> <part> [part...]");
+			Texts.send(sender, MessageType.USAGE, "command.usage");
 			return true;
 		}
 		if ("give".equalsIgnoreCase(args[0])) {
@@ -31,41 +34,44 @@ public final class GgCommand implements CommandExecutor, TabCompleter {
 		String sub = args[0].toLowerCase();
 		if (sub.equals("reload")) {
 			if (!sender.hasPermission("gunsandgadgets.reload")) {
-				sender.sendMessage("§cYou do not have permission to reload GunsAndGadgets.");
+				Texts.shared(sender, SharedText.NO_PERMISSION);
 				return true;
 			}
 			GunsAndGadgets.getInstance().reload();
-			sender.sendMessage("§a[GunsAndGadgets] Reloaded configs (skins, parts, metals, ammunition, config).");
+			Texts.send(sender, MessageType.STAFF, "command.reloaded");
+			if (Texts.hasProblems()) {
+				Texts.send(sender, MessageType.STAFF, "command.reload-problems");
+			}
 			return true;
 		}
 		if (sub.equals("refresh")) {
 			if (!sender.hasPermission("gunsandgadgets.reload")) {
-				sender.sendMessage("§cYou do not have permission to refresh GunsAndGadgets items.");
+				Texts.shared(sender, SharedText.NO_PERMISSION);
 				return true;
 			}
 			if (!(sender instanceof Player player)) {
-				sender.sendMessage("§cThis command can only be used by a player.");
+				Texts.shared(sender, SharedText.PLAYERS_ONLY);
 				return true;
 			}
 			ItemStack hand = player.getInventory().getItemInMainHand();
 			if (!GunStatRefresher.isManaged(hand)) {
-				player.sendMessage("§cThat item is not a managed crafted gun.");
+				Texts.send(player, MessageType.ERROR, "command.not-managed");
 				return true;
 			}
 			GunStatRefresher.RefreshResult result = GunStatRefresher.refresh(hand, true);
 			if (result.getError() != null) {
-				player.sendMessage("§cRefresh failed: " + result.getError());
+				Texts.send(player, MessageType.ERROR, "command.refresh-failed", "reason", result.getError());
 				return true;
 			}
 			if (!result.isChanged()) {
-				player.sendMessage("§eNothing to update on that gun.");
+				Texts.send(player, MessageType.STAFF, "command.nothing-to-refresh");
 				return true;
 			}
 			player.getInventory().setItemInMainHand(result.getItem());
-			player.sendMessage("§aGun stats refreshed.");
+			Texts.send(player, MessageType.STAFF, "command.refreshed");
 			return true;
 		}
-		sender.sendMessage("§eUsage: /gg reload | /gg refresh | /gg give <player> <type> <part> [part...]");
+		Texts.send(sender, MessageType.USAGE, "command.usage");
 		return true;
 	}
 

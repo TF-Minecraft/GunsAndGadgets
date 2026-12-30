@@ -12,6 +12,9 @@ import net.tfminecraft.gunsandgadgets.guns.data.GunCraftInputs;
 import net.tfminecraft.gunsandgadgets.guns.parts.GunPart;
 import net.tfminecraft.gunsandgadgets.loader.PartLoader;
 import net.tfminecraft.gunsandgadgets.manager.inventory.InventoryManager;
+import net.tfminecraft.gunsandgadgets.util.Texts;
+import net.tfminecraft.tlibs.feedback.SharedText;
+import net.tfminecraft.tlibs.feedback.MessageType;
 
 /** Staff spawning retains normal assembly validation, skins and provenance. */
 public final class GunGiveCommand {
@@ -23,34 +26,34 @@ public final class GunGiveCommand {
 
     static boolean execute(CommandSender sender, String[] args) {
         if (!allowed(sender)) {
-            sender.sendMessage("§cYou do not have permission to give guns.");
+            Texts.shared(sender, SharedText.NO_PERMISSION);
             return true;
         }
         if (args.length < 4) {
-            sender.sendMessage("§eUsage: /gg give <player> <rifle|pistol|shotgun|launcher> <part> [part...]");
+            Texts.send(sender, MessageType.USAGE, "command.give-usage");
             return true;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
         if (target == null) {
-            sender.sendMessage("§cPlayer must be online.");
+            Texts.shared(sender, SharedText.UNKNOWN_PLAYER, "name", args[1]);
             return true;
         }
         GunType type;
         try {
             type = GunType.valueOf(args[2].toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
-            sender.sendMessage("§cUnknown gun type.");
+            Texts.send(sender, MessageType.ERROR, "command.unknown-type");
             return true;
         }
         Map<String, GunPart> parts = new LinkedHashMap<>();
         for (int i = 3; i < args.length; i++) {
             GunPart part = PartLoader.getByString(args[i]);
             if (part == null || !part.isEnabledForCrafting() || !part.getGunTypes().contains(type)) {
-                sender.sendMessage("§cUnknown, disabled or incompatible part: " + args[i]);
+                Texts.send(sender, MessageType.ERROR, "command.unknown-part", "part", args[i]);
                 return true;
             }
             if (parts.putIfAbsent(part.getPartType().getId().toLowerCase(Locale.ROOT), part) != null) {
-                sender.sendMessage("§cOnly one part per category is allowed.");
+                Texts.send(sender, MessageType.ERROR, "command.one-per-category");
                 return true;
             }
         }
@@ -58,26 +61,26 @@ public final class GunGiveCommand {
         Set<String> categories = new HashSet<>();
         required.forEach(s -> categories.add(s.toLowerCase(Locale.ROOT)));
         if (!parts.keySet().equals(categories)) {
-            sender.sendMessage("§cSupply exactly these part categories: " + String.join(", ", required));
+            Texts.send(sender, MessageType.ERROR, "command.categories", "categories", String.join(", ", required));
             return true;
         }
         InventoryManager builder = new InventoryManager();
         if (builder.hasClassConflict(target, parts.values())) {
-            sender.sendMessage("§cThese parts have conflicting class requirements.");
+            Texts.send(sender, MessageType.ERROR, "command.class-conflict");
             return true;
         }
         if (Arrays.stream(target.getInventory().getStorageContents()).noneMatch(slot -> slot == null || slot.getType().isAir())) {
-            sender.sendMessage("§cRecipient needs an empty inventory slot.");
+            Texts.send(sender, MessageType.ERROR, "command.inventory-full");
             return true;
         }
         ItemStack item = builder.createOutputItem(type, parts.values(), false);
         if (item == null || item.getType().isAir() || item.getType() == Material.BARRIER) {
-            sender.sendMessage("§cGun could not be built; check its template, parts and skin.");
+            Texts.send(sender, MessageType.ERROR, "command.build-failed");
             return true;
         }
         GunCraftInputs.applyTo(item, Map.of());
         target.getInventory().addItem(item);
-        sender.sendMessage("§aGave completed " + type.getDisplayName() + " to " + target.getName() + ".");
+        Texts.send(sender, MessageType.STAFF, "command.gave", "type", type.getDisplayName(), "player", target.getName());
         return true;
     }
 
