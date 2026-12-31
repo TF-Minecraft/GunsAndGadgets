@@ -16,6 +16,7 @@ GunsAndGadgets brings together weapon assembly and gun combat. Players build fir
 - **Weapon appearances** — skin support keeps custom gun designs connected to their firing and reload states.
 - **Editable texts** — every message and menu text is in `messages.yml`; the server file only needs the lines it changes, and `/gg reload` applies them.
 - **Maintained weapons** — existing guns pick up changed part stats when players join, open world storage, or handle their inventory.
+- **Dungeon guns** — other plugins can build forged guns with a colour per part that hit harder and never break (`api/DungeonGuns`).
 - **Staff provisioning** — give completed weapons using the same part and design validation as normal assembly.
 
 ## From workbench to combat
