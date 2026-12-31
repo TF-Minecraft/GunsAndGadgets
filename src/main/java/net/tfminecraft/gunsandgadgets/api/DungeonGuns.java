@@ -147,7 +147,9 @@ public final class DungeonGuns {
         }
         DungeonStamp.carryOver(old, rebuilt);
         try {
-            return finisher == null ? rebuilt : finisher.apply(old, rebuilt);
+            // (it works on a copy: whatever goes wrong there, the plain gun is still whole)
+            ItemStack finished = finisher == null ? null : finisher.apply(old, rebuilt.clone());
+            return finished == null ? rebuilt : finished;
         } catch (RuntimeException e) { // one bad gun never stops the others' refresh
             GunsAndGadgets.getInstance().getLogger().log(Level.WARNING, "Finishing a dungeon gun failed", e);
             return rebuilt;

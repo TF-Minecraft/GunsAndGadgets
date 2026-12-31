@@ -285,11 +285,15 @@ stock:
     ItemStack finished = new ItemStack(Material.CROSSBOW);
     DungeonGuns.onRefresh((old, rebuilt) -> old.isSimilar(gun) && DungeonGuns.isDungeonGun(rebuilt) ? finished : null);
     assertSame(finished, GunStatRefresher.refresh(gun, true).getItem());
-    // a finish that fails keeps the plain gun
+    // a finish that fails, or gives nothing back, keeps the plain gun whole
+    DungeonGuns.onRefresh((old, rebuilt) -> null);
+    ItemStack plain = GunStatRefresher.refresh(gun, true).getItem();
+    assertEquals(DungeonGuns.read(gun), DungeonGuns.read(plain));
     DungeonGuns.onRefresh((old, rebuilt) -> {
+      rebuilt.editMeta(m -> m.lore(List.of(Component.text("half done"))));
       throw new IllegalStateException("broken");
     });
-    assertEquals(DungeonGuns.read(gun), DungeonGuns.read(GunStatRefresher.refresh(gun, true).getItem()));
+    assertEquals(plain.lore(), GunStatRefresher.refresh(gun, true).getItem().lore());
     // nobody crafted it: never taken apart, whatever became of its parts
     assertFalse(GunRefunder.isOld(gun));
     // a normal gun is refreshed as before
